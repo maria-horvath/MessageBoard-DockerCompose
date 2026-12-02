@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/maria-horvath/MessageBoard-DockerCompose/actions/workflows/ci.yml/badge.svg)
 
-A simple message board web app built with Python and Flask, storing messages in PostgreSQL. 
+A simple message board web app built with Python and Flask, storing messages in PostgreSQL.
 The whole stack runs in Docker containers orchestrated with Docker Compose, and a GitHub Actions pipeline checks every change.
 
 ## Features
@@ -17,7 +17,8 @@ The whole stack runs in Docker containers orchestrated with Docker Compose, and 
 - **Backend:** Python 3.11, Flask
 - **Database:** PostgreSQL 15
 - **Containerization:** Docker, Docker Compose
-- **CI:** GitHub Actions (Gitleaks secret detection, Docker build check)
+- **CI:** GitHub Actions (Gitleaks secret detection, Docker build, publish to GitHub Container Registry)
+
 
 ## Project structure
 
@@ -46,7 +47,11 @@ The whole stack runs in Docker containers orchestrated with Docker Compose, and 
    ```bash
    cp .env.example .env
    ```
-3. Start the stack:
+3. Start the stack – either with the prebuilt image from GitHub Container Registry:
+   ```bash
+   docker compose up
+   ```
+   or build the image locally from source:
    ```bash
    docker compose up --build
    ```
@@ -77,4 +82,16 @@ On every pull request and every push to `main`, GitHub Actions:
 1. **Secret detection** – scans the full git history with Gitleaks
 2. **Build** – verifies that the Docker image builds successfully
 
-The build only runs if no secrets are found.
+When a version tag (e.g. `v1.0.0`) is pushed, the image is also published to
+`ghcr.io/maria-horvath/messageboard-dockercompose:<version>`.
+
+Each step only runs if the previous one succeeded.
+
+## Releasing a new version
+
+```bash
+git tag -a v1.1.0 -m "Release v1.1.0"
+git push origin v1.1.0
+```
+
+Then update the image version in `docker-compose.yml`.
