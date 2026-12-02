@@ -24,10 +24,24 @@ def wait_for_db(retries=5, delay=3):
             time.sleep(delay)
     raise Exception("Could not connect to database after several retries.")
 
+def init_db():
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS messages (
+            id SERIAL PRIMARY KEY,
+            text TEXT,
+            created_at TIMESTAMP DEFAULT NOW()
+        );
+    """)
+    conn.commit()
+    conn.close()
+
 @app.route("/")
 def index():
     return render_template("index.html")
 
 if __name__ == "__main__":
     wait_for_db()
+    init_db()
     app.run(host="0.0.0.0", port=5000)
