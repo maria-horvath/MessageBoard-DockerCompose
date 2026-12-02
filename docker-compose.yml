@@ -1,5 +1,6 @@
 services:
   web:
+    image: ghcr.io/maria-horvath/messageboard-dockercompose:v1.0.0  
     build: .
     ports:
       - "5000:5000"
