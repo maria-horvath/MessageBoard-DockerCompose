@@ -2,7 +2,7 @@ from flask import Flask, render_template, jsonify, request
 import psycopg2
 import os, time
 
-app= Flask(__name__)
+app = Flask(__name__)
 
 def get_db():
     return psycopg2.connect(
