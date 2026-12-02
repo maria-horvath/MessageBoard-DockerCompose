@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, jsonify, request
 import psycopg2
 import os, time
 
@@ -40,6 +40,17 @@ def init_db():
 @app.route("/")
 def index():
     return render_template("index.html")
+
+@app.route("/write", methods=["POST"])
+def write():
+    data = request.get_json()
+    text = data.get("text")
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("INSERT INTO messages (text) VALUES (%s);", (text,))
+    conn.commit()
+    conn.close()
+    return jsonify({"status": "saved", "text": text})
 
 if __name__ == "__main__":
     wait_for_db()
