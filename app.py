@@ -52,6 +52,18 @@ def write():
     conn.close()
     return jsonify({"status": "saved", "text": text})
 
+@app.route("/read", methods=["GET"])
+def read():
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("SELECT id, text, created_at FROM messages ORDER BY id;")
+    rows = cur.fetchall()
+    conn.close()
+    return jsonify([
+        {"id": row[0], "text": row[1], "created_at": str(row[2])}
+        for row in rows
+    ])
+
 if __name__ == "__main__":
     wait_for_db()
     init_db()
